@@ -184,6 +184,10 @@ typedef struct {
     /* === CONFIG UPDATES (optional) === */
     /** Update an initialized plugin; null means live updates are unsupported. */
     qcontrol_plugin_config_fn on_config;
+
+    /* === EXEC START (optional) === */
+    /** Called after a tracked exec spawns and receives its child PID. */
+    qcontrol_exec_start_fn on_exec_start;
 } qcontrol_plugin_t;
 
 /**

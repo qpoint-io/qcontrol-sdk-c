@@ -313,6 +313,9 @@ typedef struct {
 
     /** Result: fd on success, -errno on failure */
     int result;
+
+    /** Originating process ID (0 if unknown) */
+    pid_t pid;
 } qcontrol_file_open_event_t;
 
 /**
@@ -395,6 +398,9 @@ typedef struct {
      * or -1 when not applicable
      */
     int secondary_dirfd;
+
+    /** Originating process ID (0 if unknown) */
+    pid_t pid;
 } qcontrol_file_op_event_t;
 
 /**

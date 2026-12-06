@@ -238,6 +238,7 @@ The `void*` state parameter is your custom state returned from `on_file_open`.
 | `flags` | `int` | Open flags (O_RDONLY, O_WRONLY, etc.) |
 | `mode` | `unsigned int` | File mode (for O_CREAT) |
 | `result` | `int` | Result fd on success, -errno on failure |
+| `pid` | `pid_t` | Originating process ID (0 if unknown) |
 
 **qcontrol_file_read_event_t** — passed to `on_file_read`:
 
@@ -278,6 +279,7 @@ The `void*` state parameter is your custom state returned from `on_file_open`.
 | `at_flags` | `int` | `AT_*` flags or `0` |
 | `result` | `int` | Result (0 or -errno) |
 | `secondary_dirfd` | `int` | Secondary-path `dirfd` context for two-path `*at` operations, or `-1` |
+| `pid` | `pid_t` | Originating process ID (0 if unknown) |
 
 ### Actions
 
@@ -445,6 +447,7 @@ static qcontrol_file_rw_config_t read_config = {
 | Callback | Signature | Phase | Purpose |
 |----------|-----------|-------|---------|
 | `on_exec` | `qcontrol_exec_action_t (*)(qcontrol_exec_event_t*)` | Before exec | Decide interception |
+| `on_exec_start` | `void (*)(void*, qcontrol_exec_start_event_t*)` | After spawn | Observe spawned child PID |
 | `on_exec_stdin` | `qcontrol_exec_action_t (*)(void*, qcontrol_exec_stdin_event_t*)` | Before stdin write | Observe or block |
 | `on_exec_stdout` | `qcontrol_exec_action_t (*)(void*, qcontrol_exec_stdout_event_t*)` | After stdout read | Observe or block |
 | `on_exec_stderr` | `qcontrol_exec_action_t (*)(void*, qcontrol_exec_stderr_event_t*)` | After stderr read | Observe or block |
@@ -464,6 +467,13 @@ static qcontrol_file_rw_config_t read_config = {
 | `envc` | `size_t` | Environment variable count |
 | `cwd` | `const char*` | Working directory (may be NULL) |
 | `cwd_len` | `size_t` | Length of cwd |
+| `pid` | `pid_t` | Spawning process ID (0 if unknown) |
+
+**qcontrol_exec_start_event_t** — passed to `on_exec_start`:
+
+| Field | Type | Description |
+|-------|------|-------------|
+| `pid` | `pid_t` | Newly spawned child process ID (0 if unknown) |
 
 **qcontrol_exec_stdin_event_t** — passed to `on_exec_stdin`:
 

@@ -271,7 +271,19 @@ typedef struct {
     /** Working directory (may be NULL if not changed) */
     const char* cwd;
     size_t cwd_len;
+
+    /** Calling process ID (0 if unknown) */
+    pid_t pid;
 } qcontrol_exec_event_t;
+
+/**
+ * Event passed to on_exec_start callback.
+ * Child process has been spawned and assigned an OS process ID.
+ */
+typedef struct {
+    /** Spawned child process ID */
+    pid_t pid;
+} qcontrol_exec_start_event_t;
 
 /**
  * Event passed to on_exec_stdin callback.
@@ -372,6 +384,21 @@ struct qcontrol_exec_ctx {
  */
 typedef qcontrol_exec_action_t (*qcontrol_exec_fn)(
     qcontrol_exec_event_t* event
+);
+
+/**
+ * Exec start callback - called once a tracked child process has spawned.
+ *
+ * Receives the session state returned by on_exec alongside the newly assigned
+ * child PID. Not called when the spawn fails; on_exec_exit still runs to clean
+ * up state.
+ *
+ * Hosts may invoke this concurrently for independent sessions. The same
+ * session may be serialized by the host.
+ */
+typedef void (*qcontrol_exec_start_fn)(
+    void* state,
+    qcontrol_exec_start_event_t* event
 );
 
 /**
